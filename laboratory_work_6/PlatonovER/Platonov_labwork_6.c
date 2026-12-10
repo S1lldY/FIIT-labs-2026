@@ -103,6 +103,17 @@ int main(void) {
     printf("\nВыберите функцию, которую хотите рассмотреть:\n1. sin(x)\n2. cos(x)\n3. exp(x)\n4. ln(x)\n\n");
     scanf("%i", &vibor);
 
+    double (*calc)(double, int, double, int *);
+    double (*mathcalc)(double);
+
+    switch (vibor) {
+        case 1: calc = taylor_sin; mathcalc = sin; break;
+        case 2: calc = taylor_cos; mathcalc = cos; break;
+        case 3: calc = taylor_exp; mathcalc = exp; break;
+        case 4: calc = taylor_ln; mathcalc = log; break;
+        default: return 0;
+    }
+
     if (vibor == 1 || vibor == 2) {
         printf("\nВведите угол x (в градусах):\n");
     } else if (vibor == 4) {
@@ -127,16 +138,8 @@ int main(void) {
         printf("Введите число элементов ряда n (от 1 до 1000):\n");
         scanf("%i", &n);
         
-        double tabl = 0.0;
-        double otv = 0.0;
-
-        switch (vibor) {
-            case 1: tabl = sin(x); otv = taylor_sin(x, n, eps, &used); break;
-            case 2: tabl = cos(x); otv = taylor_cos(x, n, eps, &used); break;
-            case 3: tabl = exp(x); otv = taylor_exp(x, n, eps, &used); break;
-            case 4: tabl = log(x); otv = taylor_ln(x, n, eps, &used); break;
-        }
-
+        double tabl = mathcalc(x);
+        double otv = calc(x, n, eps, &used);
         double razn = fabs(otv - tabl);
 
         printf("\nРезультаты расчёта:\nЭталонное значение: %.15f\nВычисленная оценка: %.15f\nРазница с эталоном: %.15f\nКоличество слагаемых: %i\n", tabl, otv, razn, used);
@@ -148,29 +151,15 @@ int main(void) {
 
         printf("\nВведите число экспериментов NMax (от 1 до 25):\n");
         scanf("%i", &nmax);
-
-        double tabl = 0.0;
         
-        switch (vibor) {
-            case 1: tabl = sin(x); break;
-            case 2: tabl = cos(x); break;
-            case 3: tabl = exp(x); break;
-            case 4: tabl = log(x); break;
-        }
+        double tabl = mathcalc(x);
 
         printf("\nЭталонное значение: %.15f\n\n", tabl);
 
         printf("\nКоличество слагаемых    Вычисленная оценка    Разница с эталоном\n");
 
         for (int j = 1; j <= nmax; j++) {
-            double otv = 0.0;
-
-            switch (vibor) {
-                case 1: otv = taylor_sin(x, j, -1.0, NULL); break;
-                case 2: otv = taylor_cos(x, j, -1.0, NULL); break;
-                case 3: otv = taylor_exp(x, j, -1.0, NULL); break;
-                case 4: otv = taylor_ln(x, j, -1.0, NULL);  break;
-            }
+            double otv = calc(x, j, -1.0, NULL);
             double razn = fabs(otv - tabl);
             printf("%i                       %.10f          %.10f\n", j, otv, razn);
         }
