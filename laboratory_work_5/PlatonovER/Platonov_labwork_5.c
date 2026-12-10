@@ -2,14 +2,14 @@
 #include <stdlib.h>
 #include <time.h>
 
-void swap(unsigned int *a, unsigned int *b)
+void swap(double *a, double *b)
 {
-    unsigned int temp = *a;
+    double temp = *a;
     *a = *b;
     *b = temp;
 }
 
-void bubbleSort(unsigned int *a, int n)
+void bubbleSort(double *a, int n)
 {
     for (int i = 0; i < n; i++) {
         for (int j = 0; j < n - i - 1; j++) {
@@ -19,7 +19,7 @@ void bubbleSort(unsigned int *a, int n)
     }
 }
 
-void vstavkaSort(unsigned int *a, int n)
+void vstavkaSort(double *a, int n)
 {
     for (int i = 1; i < n; i++) {
         int k = i;
@@ -37,8 +37,8 @@ void vstavkaSort(unsigned int *a, int n)
 
 
 
-void merge(unsigned int *a, unsigned int *b,
-           int n, int m, unsigned int *c)
+void merge(double *a, double *b,
+           int n, int m, double *c)
 {
     int j = 0;
     int k = 0;
@@ -57,7 +57,7 @@ void merge(unsigned int *a, unsigned int *b,
     }
 }
 
-void mergeSort(unsigned int *a, int n, unsigned int *b)
+void mergeSort(double *a, int n, double *b)
 {
     if (n == 1)
         return;
@@ -73,9 +73,9 @@ void mergeSort(unsigned int *a, int n, unsigned int *b)
 
 
 
-unsigned int get_max(unsigned int *mas, int n)
+double get_max(double *mas, int n)
 {
-    unsigned int max = mas[0];
+    double max = mas[0];
 
     for (int i = 1; i < n; i++) {
         if (mas[i] > max)
@@ -85,13 +85,14 @@ unsigned int get_max(unsigned int *mas, int n)
     return max;
 }
 
-void CountingSort(unsigned int *mas, int n, unsigned int div)
+void CountingSort(double *mas, int n, unsigned int div)
 {
     unsigned int count[10] = {0};
-    unsigned int *output = malloc(n * sizeof(unsigned int));
+    double *output = malloc(n * sizeof(double));
 
     for (int i = 0; i < n; i++) {
-        unsigned int digit = (mas[i] / div) % 10;
+        unsigned int chislo = (unsigned int)(mas[i] * 100.0 + 0.5);
+        unsigned int digit = (chislo / div) % 10;
         count[digit]++;
     }
 
@@ -99,7 +100,8 @@ void CountingSort(unsigned int *mas, int n, unsigned int div)
         count[i] += count[i - 1];
 
     for (int i = n - 1; i >= 0; i--) {
-        unsigned int digit = (mas[i] / div) % 10;
+        unsigned int chislo = (unsigned int)(mas[i] * 100.0 + 0.5);
+        unsigned int digit = (chislo / div) % 10;
         output[count[digit] - 1] = mas[i];
         count[digit]--;
     }
@@ -110,9 +112,10 @@ void CountingSort(unsigned int *mas, int n, unsigned int div)
     free(output);
 }
 
-void RadixSort(unsigned int *mas, int n)
+void RadixSort(double *mas, int n)
 {
-    unsigned int max = get_max(mas, n);
+    unsigned int max = (unsigned int)(get_max(mas, n) * 100.0 + 0.5);
+
 
     for (unsigned int div = 1; max / div > 0; div *= 10) {
         CountingSort(mas, n, div);
@@ -122,8 +125,8 @@ void RadixSort(unsigned int *mas, int n)
 int main(void) {
     int choice;
     int n;
-    double start;
-    double end;
+    clock_t start;
+    clock_t end;
     double sort_time;
     double bubble_time;
 
@@ -139,43 +142,43 @@ int main(void) {
     for (int k = 1; k <= 4; k *= 2) {
         int m = n * k;
 
-        unsigned int *a = malloc(m * sizeof(unsigned int));
-        unsigned int *c = malloc(m * sizeof(unsigned int));
+        double *a = malloc(m * sizeof(unsigned int));
+        double *c = malloc(m * sizeof(unsigned int));
 
         for (int i = 0; i < m; i++) {
-            a[i] = rand() % 10000;
+            a[i] = (rand() % 10000) / 100.0;
             c[i] = a[i];
         }
 
-        start = (double)clock() / CLOCKS_PER_SEC;
+        start = clock();
         bubbleSort(c, m);
-        end = (double)clock() / CLOCKS_PER_SEC;
+        end = clock();
 
-        bubble_time = end - start;
+        bubble_time = (double)(end - start) / CLOCKS_PER_SEC;
 
         switch (choice) {
             case 1: {
-                start = (double)clock() / CLOCKS_PER_SEC;
+                start = clock();
                 vstavkaSort(a, m);
-                end = (double)clock() / CLOCKS_PER_SEC;
+                end = clock();
                 break;
             }
 
             case 2: {
-                unsigned int *b = malloc(m * sizeof(unsigned int));
+                double *b = malloc(m * sizeof(unsigned int));
 
-                start = (double)clock() / CLOCKS_PER_SEC;
+                start = clock();
                 mergeSort(a, m, b);
-                end = (double)clock() / CLOCKS_PER_SEC;
+                end = clock();
 
                 free(b);
                 break;
             }
 
             case 3: {
-                start = (double)clock() / CLOCKS_PER_SEC;
+                start = clock();
                 RadixSort(a, m);
-                end = (double)clock() / CLOCKS_PER_SEC;
+                end = clock();
                 break;
             }
 
@@ -185,7 +188,7 @@ int main(void) {
                 return 0;
         }
 
-        sort_time = end - start;
+        sort_time = (double)(end - start) / CLOCKS_PER_SEC;
 
         printf("\nКоличество элементов: %d\n", m);
         printf("Выбранная сортировка: %.6f секунд\n", sort_time);
